@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CHANGE: Update this to your project title -->
+  <title>My Project</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════
+       NAVIGATION BAR
+       CHANGE: Update the links if you add/remove sections
+  ════════════════════════════════════════════════ -->
+  <nav>
+    <a class="nav-brand" href="#">My Project</a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#methods">Methods</a></li>
+      <li><a href="#results">Results</a></li>
+    </ul>
+  </nav>
+
+
+  <!-- ═══════════════════════════════════════════════
+       HERO — the big banner at the top
+       CHANGE: Everything in this section
+  ════════════════════════════════════════════════ -->
+  <div class="hero">
+
+    <!-- Small label above the title -->
+    <span class="tag">MSK-CHORD 2024 · NSCLC Survival Analysis</span>
+
+    <!-- Your project title -->
+    <h1>Effect Modification of PD-L1 by TMB on Overall Survival in NSCLC</h1>
+
+    <!-- One or two sentences. What data, what question, what did you find? -->
+   <p class="subtitle">
+  Using the MSK-CHORD 2024 real-world cohort, we evaluated whether PD-L1 positivity is associated with overall survival in NSCLC.
+  We found strong effect modification by tumor mutational burden (PD-L1×TMB interaction p≈10<sup>-6</sup>): the PD-L1 hazard ratio decreases as TMB increases.
+</p>
+
+    <!-- Update the href links. Delete any buttons you don't need. -->
+    <!-- report.pdf should be in your docs/ folder -->
+    <!-- Your code should be in a folder called analysis/ next to the docs folder -->
+    <div class="hero-actions">
+      <a href="report.pdf"             class="btn-primary" >Read report</a>
+      <a href="https://github.com/ZYLwayne/Biostat629_MSK-CHORD-2024-NSCLC-Survival-Analysis_website-train"  class="btn-outline" target="_blank">Code</a>
+      <a href="https://www.cbioportal.org/study/summary?id=msk_chord_2024" class="btn-outline" target="_blank">Data</a>
+    </div>
+
+  </div>
+
+
+  <main>
+
+    <!-- ═══════════════════════════════════════════════
+         ABOUT — describe your dataset and question
+         CHANGE: Replace the placeholder text
+    ════════════════════════════════════════════════ -->
+    <section id="about">
+      <div class="container">
+        <h2>About</h2>
+
+        <!-- Describe your cohort and research question -->
+        <p>
+  We used the MSK-CHORD 2024 real-world cancer cohort from cBioPortal and focused on non–small cell lung cancer (NSCLC).
+  Our goal was to evaluate whether PD-L1 positivity is associated with overall survival and whether this association varies by tumor mutational burden (TMB).
+</p>
+
+<p>
+  The primary outcome was overall survival (OS), defined by <code>OS_MONTHS</code> and <code>OS_STATUS</code>.
+  NSCLC cases were identified using <code>CANCER_TYPE_DETAILED</code> (“NSCLC”) or <code>ONCOTREE_CODE</code> (LUAD/LUSC).
+  Because some patients had multiple tumor samples, we selected one representative sample per patient (highest <code>TUMOR_PURITY</code>, tie-breaker: highest <code>SAMPLE_COVERAGE</code>).
+</p>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════
+         METHODS
+         CHANGE: Describe your model and approach
+    ════════════════════════════════════════════════ -->
+    <section id="methods">
+      <div class="container">
+        <h2>Methods</h2>
+
+        <!-- Describe your statistical model -->
+        <!-- Will be different for every project! -->
+        <p>
+  We performed survival analysis using Kaplan–Meier curves and Cox proportional hazards regression.
+  The primary adjusted model included PD-L1 status and clinical covariates (age, sex, and stage).
+  To test effect heterogeneity, we fit an interaction model with PD-L1 × TMB, where TMB was transformed as <code>log(1+TMB_NONSYNONYMOUS)</code> and standardized.
+  Analyses were performed in R using the <code>survival</code> and <code>survminer</code> packages, and proportional hazards assumptions were assessed with Schoenfeld residual tests (<code>cox.zph</code>).
+</p>
+
+<ul>
+  <li><b>Primary outcome:</b> Overall survival (OS)</li>
+  <li><b>Model 1:</b> Cox PH: <code>Surv(OS_MONTHS, OS_STATUS) ~ PD-L1 + age + sex + stage</code></li>
+  <li><b>Model 2:</b> Cox PH with interaction: <code>... ~ PD-L1 * scale(log(1+TMB)) + age + sex + stage</code></li>
+  <li><b>Software:</b> R (packages: <code>data.table</code>, <code>survival</code>, <code>survminer</code>)</li>
+</ul>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════
+         RESULTS — your figures go here
+         CHANGE: Update figure filenames, captions, and findings
+         Put your figure files in the docs/figures/ folder
+    ════════════════════════════════════════════════ -->
+    <section id="results">
+      <div class="container">
+        <h2>Results</h2>
+
+        <div class="fig-grid">
+
+  <!-- Figure 1 -->
+  <figure>
+    <p class="fig-finding">
+      PD-L1 positive NSCLC patients show worse unadjusted overall survival than PD-L1 negative patients (log-rank p = 0.00022).
+    </p>
+    <img src="figures/figure1_km_pdl1.png"
+         alt="Kaplan-Meier overall survival curves for NSCLC stratified by PD-L1 status (Yes vs No), with risk table and log-rank p-value.">
+    <figcaption>
+      <strong>Figure 1.</strong> Kaplan–Meier overall survival curves in the complete-case NSCLC cohort stratified by PD-L1 status (Yes vs No).
+      The x-axis shows time in months and the y-axis shows overall survival probability. Tick marks indicate censoring; numbers at risk are shown below.
+    </figcaption>
+  </figure>
+
+  <!-- Figure 2 -->
+  <figure>
+    <p class="fig-finding">
+      Survival differs strongly across four groups defined by High/Low TMB and PD-L1 status (log-rank p &lt; 0.0001), suggesting effect heterogeneity.
+    </p>
+    <img src="figures/figure2_km_tmb_pdl1.png"
+         alt="Kaplan-Meier overall survival curves for NSCLC stratified into four groups: high or low TMB crossed with PD-L1 Yes or No, with risk table and log-rank p-value.">
+    <figcaption>
+      <strong>Figure 2.</strong> Stratified Kaplan–Meier curves by TMB group (High vs Low, defined by the median of log(1+TMB_NONSYNONYMOUS))
+      crossed with PD-L1 status (Yes vs No) in the complete-case NSCLC cohort. Tick marks indicate censoring; numbers at risk are shown below.
+    </figcaption>
+  </figure>
+
+  <!-- Figure 3 -->
+  <figure>
+    <p class="fig-finding">
+      From the PD-L1×TMB Cox model, the hazard ratio comparing PD-L1 Yes vs No decreases as TMB increases (interaction p ≈ 10<sup>-6</sup>).
+    </p>
+    <img src="figures/figure3_hr_vs_tmb.png"
+         alt="Line plot of the hazard ratio for PD-L1 Yes versus No across values of log(1+TMB), derived from a Cox model with PD-L1 by TMB interaction; horizontal reference line at HR=1.">
+    <figcaption>
+      <strong>Figure 3.</strong> Interaction-implied hazard ratio for PD-L1 positivity (Yes vs No) across log(1+TMB_NONSYNONYMOUS),
+      derived from the Cox proportional hazards model with a PD-L1×TMB interaction term. The dashed line indicates HR=1.
+    </figcaption>
+  </figure>
+
+</div>
+      </div>
+    </section>
+
+
+    <!-- ═══════════════════════════════════════════════
+         TEAM — list your authors
+         CHANGE: Replace with your actual names
+    ════════════════════════════════════════════════ -->
+    <section id="team">
+      <div class="container">
+        <h2>Team</h2>
+        <ul>
+          <li>Yile Zhu · University of Michigan</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ═══════════════════════════════════════════════
+       FOOTER
+       CHANGE: Update your contact email
+       Do NOT remove the data access note — MSK-CHORD is controlled access
+  ════════════════════════════════════════════════ -->
+  <footer>
+    <p>
+      Patient-level MSK-CHORD data are available through
+      <a href="https://www.cbioportal.org/study/summary?id=msk_chord_2024" target="_blank">cBioPortal (MSK-CHORD 2024)</a>
+      under controlled access. Analysis code is freely available.
+    </p>
+    <p>
+     Questions? <a href="mailto:yilezhu@umich.edu">yilezhu@umich.edu</a>
+    </p>
+  </footer>
+
+</body>
+</html>
